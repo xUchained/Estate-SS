@@ -1,0 +1,146 @@
+/* Estate Pass motion. Presentation only.
+   Vocabulary copied from the reference MP4 (morphing frosted popover, + to x, blur-to-sharp resolve, springy
+   settle) and the two demos (--sp / --pop curves, receding screen behind sheets, blur crossfade on text swaps,
+   check badge pop, scanner frame, toast drop). Every rule here is an animation or transition; colours and
+   layout live in tokens.css and app.css. Reduced-motion users get none of it (see the end of this file). */
+
+@keyframes blurIn{from{opacity:0;transform:translateY(14px);filter:blur(8px)}}
+@keyframes itemIn{from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(8px)}}
+@keyframes scrimIn{from{background-color:rgba(8,11,4,0)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes rise{from{transform:translateY(104%)}}
+@keyframes sheetRise{from{opacity:0;transform:translateY(46px);filter:blur(8px)}}
+@keyframes swapIn{from{opacity:0;transform:translateY(8px);filter:blur(4px)}}
+@keyframes ghostOut{to{opacity:0;transform:translateY(-8px);filter:blur(4px)}}
+@keyframes badgePop{from{transform:scale(.5);opacity:0}60%{transform:scale(1.14)}to{transform:none;opacity:1}}
+@keyframes markIn{from{opacity:0;transform:scale(.55) rotate(-8deg);filter:blur(10px)}}
+@keyframes splashOut{to{opacity:0;visibility:hidden;transform:scale(1.05);filter:blur(10px)}}
+@keyframes knockGlow{0%,100%{box-shadow:var(--glass-hi),0 0 0 0 rgba(155,175,136,0)}50%{box-shadow:var(--glass-hi),0 0 0 6px rgba(155,175,136,.18)}}
+@keyframes sweepY{0%,100%{top:14%}50%{top:84%}}
+@keyframes morphIn{
+  0%{opacity:0;transform:translate(10px,-8px) scale(.3,.18);filter:blur(12px);border-radius:48px}
+  38%{opacity:1;filter:blur(5px)}
+  100%{transform:none;filter:none}}
+
+/* ---------- the screen recedes behind a sheet (demo: scale .93, shift 8px, brightness .5, blur 1.5px) ---------- */
+#app{transition:transform .75s var(--sp),filter .75s var(--sp);transform-origin:50% calc(var(--sy,0px) + 100dvh)}
+html.sheeted #app{transform:scale(.93) translateY(8px);filter:brightness(.5) blur(1.5px);transform-origin:50% calc(var(--sy,0px) + 100dvh)}
+
+/* ---------- sheets: scrim fades, sheet rises on --sp, content resolves from blur one piece at a time ---------- */
+.dlg{animation:scrimIn .5s ease}
+.dlg>.sheet{animation:rise .75s var(--sp)}
+.dlg.out{transition:opacity .45s ease}
+.dlg.out>.sheet{transition:transform .5s var(--sp)}
+.dlg>.sheet:not([data-live])>*{animation:blurIn .65s var(--sp) backwards;animation-delay:calc(.14s + var(--k,0)*48ms)}
+.dlg>.sheet>:nth-child(1){--k:0}.dlg>.sheet>:nth-child(2){--k:1}.dlg>.sheet>:nth-child(3){--k:2}.dlg>.sheet>:nth-child(4){--k:3}
+.dlg>.sheet>:nth-child(5){--k:4}.dlg>.sheet>:nth-child(6){--k:5}.dlg>.sheet>:nth-child(7){--k:6}.dlg>.sheet>:nth-child(8){--k:7}
+.dlg>.sheet>:nth-child(9){--k:8}.dlg>.sheet>:nth-child(10){--k:9}.dlg>.sheet>:nth-child(11){--k:10}.dlg>.sheet>:nth-child(n+12){--k:11}
+.zoom:not([hidden]){animation:fadeIn .4s ease}
+.zoom:not([hidden])>.zin{animation:itemIn .6s var(--sp)}
+
+/* ---------- popover on wide screens: frosted glass that grows out of the bell (the MP4's morph) ---------- */
+.dlg.pop{background:transparent;animation:none}
+@media(min-width:768px){
+  .dlg.pop>.sheet{
+    background:rgba(252,250,245,.9);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);
+    border:1px solid rgba(255,255,255,.55);box-shadow:0 26px 60px -18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.7);
+    transform-origin:calc(100% - 56px) 0;animation:morphIn .7s var(--sp)}
+  .dlg.pop:not(.out)>.sheet:not([data-live])>*{animation-delay:calc(.26s + var(--k,0)*48ms)}
+  .dlg.pop.out>.sheet{transform:scale(.4,.3) translateY(-8px);opacity:0;filter:blur(8px);border-radius:40px;
+    transition:transform .4s var(--sp),opacity .3s ease,filter .3s ease,border-radius .4s var(--sp)}
+}
+@media(max-width:767px){
+  .dlg.pop{background:var(--veil);animation:scrimIn .5s ease}
+  .dlg.pop>.sheet{animation:rise .75s var(--sp);transform-origin:50% 100%}
+}
+
+/* ---------- + becomes x while the "new pass" sheet is open (the MP4's button morph) ---------- */
+#installBtn,#bellBtn,#menuBtn{transition:transform .25s var(--pop),background .3s,color .3s,box-shadow .4s var(--sp)}
+.ibtn.fill:active{transform:scale(.86);background:var(--raised);color:var(--mute)}
+.ibtn:active{transform:scale(.9)}
+
+/* ---------- press feedback everywhere (demo: .96, spring back on --pop) ---------- */
+.btn,.pchip,.role-card,.cx,.rowbtn,.nt,.nv,.eye,.linklike,.rowlink,.avatar-btn,.qrbtn{transition:transform .25s var(--pop),background .3s,color .3s,border-color .3s,box-shadow .35s var(--sp),opacity .2s}
+.btn:active,.role-card:active,.cx:active{transform:scale(.96)}
+.rowbtn:active,.nt:active,.rowlink:active{transform:scale(.985)}
+.eye:active,.avatar-btn:active,.qrbtn:active{transform:scale(.9)}
+@media(hover:hover){
+  .btn:not([disabled]):hover{box-shadow:0 12px 24px -10px rgba(0,0,0,.65);transform:translateY(-1px)}
+  .btn:not([disabled]):active{transform:scale(.96)}
+  .role-card:hover{transform:translateY(-2px)}.role-card:active{transform:scale(.98)}
+}
+
+/* ---------- views resolve from blur, children staggered ---------- */
+.vw:not([hidden])>*{animation:blurIn .62s var(--sp) backwards;animation-delay:calc(var(--k,0)*55ms)}
+.vw>:nth-child(1){--k:0}.vw>:nth-child(2){--k:1}.vw>:nth-child(3){--k:2}.vw>:nth-child(4){--k:3}
+.vw>:nth-child(5){--k:4}.vw>:nth-child(6){--k:5}.vw>:nth-child(7){--k:6}.vw>:nth-child(n+8){--k:7}
+.nv{animation-duration:.6s}
+
+/* ---------- list items that really are new resolve in (class added by motion.js) ---------- */
+.m-in{animation:itemIn .7s var(--sp) backwards;animation-delay:calc(var(--k,0)*50ms)}
+.res.m-in{animation:itemIn .8s var(--sp) backwards}
+.res.m-in h3::before{animation:badgePop .7s var(--pop) .25s backwards}
+.knock{animation:knockGlow 2.6s ease-in-out infinite}
+.knock.m-in{animation:itemIn .7s var(--sp) backwards,knockGlow 2.6s ease-in-out .8s infinite}
+
+/* ---------- text swaps crossfade through blur (old label drifts up, new one rises in) ---------- */
+.m-swap{position:relative}
+.m-swap::after{content:attr(data-ghost);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;pointer-events:none;animation:ghostOut .45s var(--sp) forwards}
+.m-t{display:inline-block;animation:swapIn .5s var(--sp) backwards}
+
+/* ---------- toast: drops in from above with the --pop curve (demo) ---------- */
+#toast{transform:translate(-50%,-70px) scale(.8);transition:transform .7s var(--pop),opacity .45s ease,filter .5s ease}
+#toast::before{transition:transform .6s var(--pop) .15s;transform:scale(0)}
+#toast.on::before{transform:none}
+
+/* ---------- profile editor and details expand with a blur + spring instead of snapping ---------- */
+.profile-edit{filter:blur(8px);transition:max-height .8s var(--sp),opacity .6s ease,filter .7s ease}
+.profile-edit.open{filter:none}
+@supports selector(::details-content){
+  :root{interpolate-size:allow-keywords}
+  .act::details-content{block-size:0;overflow:hidden;opacity:0;filter:blur(8px);transition:block-size .75s var(--sp),opacity .5s ease,filter .6s ease,content-visibility .75s allow-discrete}
+  .act[open]::details-content{block-size:auto;opacity:1;filter:none}
+}
+.act[open]>div{animation:blurIn .6s var(--sp) backwards}
+
+/* ---------- scanner: frame contracts, corners glow, a sage line sweeps while the camera is live (gate demo) ---------- */
+.vf::after{content:"";position:absolute;left:12%;right:12%;top:14%;height:2px;border-radius:2px;background:var(--o2);box-shadow:0 0 14px var(--o2);opacity:0;pointer-events:none;z-index:2}
+.vf:has(video:not([hidden])) i{border-color:var(--cr);filter:drop-shadow(0 0 6px rgba(232,217,193,.7))}
+.vf:has(video:not([hidden])) i:nth-child(1){left:30px;top:26px}.vf:has(video:not([hidden])) i:nth-child(2){right:30px;top:26px}
+.vf:has(video:not([hidden])) i:nth-child(3){left:30px;bottom:26px}.vf:has(video:not([hidden])) i:nth-child(4){right:30px;bottom:26px}
+.vf:has(video:not([hidden]))::after{opacity:1;animation:sweepY 2.4s ease-in-out infinite}
+.qrbox::after{animation-timing-function:var(--sp)}
+
+/* ---------- auth: mark pops, copy resolves, the form arrives like a sheet ---------- */
+#auth>div:not([hidden]){animation:none}
+#authHome:not([hidden])>*{animation:blurIn .7s var(--sp) backwards;animation-delay:calc(.12s + var(--k,0)*70ms)}
+#authHome>:nth-child(1){--k:0;animation-name:markIn!important;animation-timing-function:var(--pop)!important;animation-duration:.9s!important}
+#authHome>:nth-child(2){--k:1}#authHome>:nth-child(3){--k:2}#authHome>:nth-child(4){--k:3}#authHome>:nth-child(5){--k:4}#authHome>:nth-child(n+6){--k:5}
+#signupRole:not([hidden])>*{animation:blurIn .62s var(--sp) backwards;animation-delay:calc(var(--k,0)*60ms)}
+#signupRole>:nth-child(1){--k:0}#signupRole>:nth-child(2){--k:1}#signupRole>:nth-child(3){--k:2}#signupRole>:nth-child(4){--k:3}
+.role-list>.role-card{animation:blurIn .62s var(--sp) backwards;animation-delay:calc(.2s + var(--k,0)*70ms)}
+.role-list>:nth-child(1){--k:0}.role-list>:nth-child(2){--k:1}.role-list>:nth-child(3){--k:2}
+#auth>form:not([hidden]){animation:sheetRise .75s var(--sp)}
+#auth>form:not([hidden])>*{animation:blurIn .6s var(--sp) backwards;animation-delay:calc(.12s + var(--k,0)*40ms)}
+#auth>form>:nth-child(1){--k:0}#auth>form>:nth-child(2){--k:1}#auth>form>:nth-child(3){--k:2}#auth>form>:nth-child(4){--k:3}
+#auth>form>:nth-child(5){--k:4}#auth>form>:nth-child(6){--k:5}#auth>form>:nth-child(7){--k:6}#auth>form>:nth-child(8){--k:7}#auth>form>:nth-child(n+9){--k:8}
+.state-panel{animation:sheetRise .75s var(--sp)}
+
+/* ---------- splash: the mark settles in, then the whole screen lifts away through blur ---------- */
+.splash .mark{animation:markIn 1s var(--pop) backwards}
+.splash h1,.splash p{animation:blurIn .8s var(--sp) .18s backwards}
+.splash p{animation-delay:.3s}
+.splash.out{animation:splashOut .6s var(--sp) forwards}
+
+/* ---------- supporting springs ---------- */
+.ind{transition:transform .6s var(--pop),height .3s,opacity .3s}
+.seg button{transition:color .3s,transform .25s var(--pop)}
+.pchip,.cta,.stats>div,.estc{transition:transform .35s var(--sp),box-shadow .4s var(--sp),background .4s}
+.tl-now .tl-ic{animation:tlp 2s ease-in-out infinite}
+
+/* ---------- reduced motion: no animation, no transitions ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  #toast::before{transform:none}
+  .profile-edit{filter:none}
+}

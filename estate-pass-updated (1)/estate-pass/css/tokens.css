@@ -1,0 +1,66 @@
+/* Earthy Olive tokens, taken verbatim from the two reference demos (estate-gate-demo, Estate Security Visitor flow).
+   Components use these names only, never raw hex.
+   Three looks, all from the demos' palette:
+     Estate (default, also what "System" resolves to): the demos' dark olive screen with olive-glass groups and cream sheets.
+     Dark   ([data-theme=dark]):  the same screen in its deeper night variant (the demos' darker page and muted glass).
+     Light  ([data-theme=light]): the demos' light page (#ece6d8) with cream cards.
+   Font note: Plus Jakarta Sans is used when installed. To self-host, add fonts/PlusJakartaSans-Variable.woff2
+   and a url() source below (the file could not be fetched when this was built). */
+@font-face{font-family:"Plus Jakarta Sans";src:local("Plus Jakarta Sans"),local("PlusJakartaSans");font-weight:200 800;font-display:swap}
+@font-face{font-family:"EP Fallback";src:local("Arial");size-adjust:103%;ascent-override:97%;descent-override:24%;line-gap-override:0%}
+:root{
+  --font:"Plus Jakarta Sans","EP Fallback","SF Pro Text",-apple-system,"Segoe UI Variable",Roboto,"Noto Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:20px;--r-sheet:28px;--r-pill:999px;
+
+  /* Motion curves from the demos (--sp moves things, --pop overshoots for presses, thumbs and badges) */
+  --sp:cubic-bezier(.22,1,.36,1);--pop:cubic-bezier(.34,1.56,.64,1);
+  --ease-out:var(--sp);--ease-spring:var(--pop);
+
+  /* The demo palette, verbatim */
+  --o1:#3E4A22;--o2:#9BAF88;--cr:#E8D9C1;--br:#8B5E3C;
+  --o-ink:#1b2210;--o-deep:#11160a;--o-mid:#1a210f;--o-glow:#33401c;--o-night:#090c05;--o-pale:#cfe3b8;
+  --sh-bg:#fcfaf5;--sh-ink:#1c2410;--sh-mute:#6b705c;--sh-soft:#8f8b7d;--sh-line:#ddd6c8;--sh-field:#efeadf;--sh-hint:#a9a597;
+  --pg:#ece6d8;--pgi:#2b3317;
+
+  /* Estate (default): the demos' dark olive screen */
+  --screen:radial-gradient(ellipse 120% 72vh at 50% 0,#33401c 0,#1a210f 55%,#11160a 100%);
+  --bg:#11160a;--card:#1a210f;--raised:rgba(232,217,193,.14);--inset:rgba(9,12,5,.34);
+  --ink:#E8D9C1;--mute:rgba(232,217,193,.7);--hint:rgba(232,217,193,.45);--line:rgba(232,217,193,.14);
+  --sig:#9BAF88;--on-sig:#1b2210;--ring:#9BAF88;--ok:#cfe3b8;--bad:#E8806C;--warn:#D1A074;--on-solid:#1b2210;
+  --glass:linear-gradient(135deg,rgba(155,175,136,.5),rgba(62,74,34,.85));
+  --glass-2:linear-gradient(135deg,rgba(62,74,34,.55),rgba(30,38,17,.9));
+  --glass-line:rgba(232,217,193,.18);--glass-hi:inset 0 1px 0 rgba(255,255,255,.16);
+  --chrome:rgba(17,22,10,.72);--scrim:rgba(8,11,4,.55);--veil:rgba(8,11,4,.3);
+  --tick:#3E4A22;--tickink:#E8D9C1;--voucher:linear-gradient(135deg,#8ea079,#3E4A22 70%);
+  --side:linear-gradient(180deg,#1a210f,#11160a);
+  --page:#11160a;--meta:#11160a;
+  color-scheme:dark}
+
+/* Dark: the same olive screen, night variant */
+:root[data-theme="dark"]{
+  --screen:radial-gradient(ellipse 120% 72vh at 50% 0,#1a210f 0,#11160a 55%,#090c05 100%);
+  --bg:#090c05;--card:#11160a;--inset:rgba(0,0,0,.36);
+  --glass:var(--glass-2);--chrome:rgba(9,12,5,.78);--side:linear-gradient(180deg,#11160a,#090c05);
+  --page:#0b0e07;--meta:#090c05}
+
+/* Light: the demos' light page with cream cards */
+:root[data-theme="light"]{
+  --screen:#ece6d8;
+  --bg:#ece6d8;--card:#fcfaf5;--raised:#efeadf;--inset:#efeadf;
+  --ink:#1c2410;--mute:#6b705c;--hint:#a9a597;--line:#ddd6c8;
+  --sig:#3E4A22;--on-sig:#E8D9C1;--ring:#3E4A22;--ok:#3E4A22;--bad:#B2432F;--warn:#8B5E3C;--on-solid:#fcfaf5;
+  --glass:#fcfaf5;--glass-2:#fcfaf5;--glass-line:#ddd6c8;--glass-hi:none;
+  --chrome:rgba(236,230,216,.8);--scrim:rgba(14,18,8,.5);--veil:rgba(14,18,8,.22);
+  --side:#fcfaf5;
+  --page:#ece6d8;--meta:#ece6d8;
+  color-scheme:light}
+
+/* Cream sheet scope: dialogs, popovers, zoom card and the auth forms re-declare the tokens so everything
+   inside them (fields, segmented controls, chips, buttons) takes the demos' cream-sheet look. */
+.dlg>.sheet,.zin,#auth form{
+  --bg:#efeadf;--card:#fcfaf5;--raised:#efeadf;--inset:#efeadf;
+  --ink:#1c2410;--mute:#6b705c;--hint:#a9a597;--line:#ddd6c8;
+  --sig:#3E4A22;--on-sig:#E8D9C1;--ring:#3E4A22;--ok:#3E4A22;--bad:#B2432F;--warn:#8B5E3C;--on-solid:#fcfaf5;
+  --glass:#fcfaf5;--glass-2:#fcfaf5;--glass-line:#ddd6c8;--glass-hi:none;
+  color:var(--ink);color-scheme:light}
