@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11160a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11160a" media="(prefers-color-scheme: dark)">
+<title>Estate Pass</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>try{var t=localStorage.getItem("ep-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/motion.css">
+</head>
+<body>
+<div id="splash" class="splash" role="status">
+  <div>
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V10a7 7 0 0 1 14 0v11"/><path d="M3 21h18"/><circle cx="12" cy="13" r="1.6"/></svg></div>
+    <h1 id="splashName">Estate Pass</h1>
+    <p class="mute" id="splashSub">Opening the gate</p>
+  </div>
+</div>
+<div id="app">
+<aside id="side" aria-label="Sidebar">
+  <div class="side-hd">
+    <img id="estLogo" alt="" hidden>
+    <div class="side-t"><h1 id="estH">Estate Pass</h1><small id="estAddr"></small></div>
+  </div>
+  <nav id="snav" aria-label="Main"></nav>
+  <div class="side-ft">
+    <button class="btn ghost sm" id="out" hidden>Sign out</button>
+  </div>
+</aside>
+<div id="scrim"></div>
+<div class="col" id="col">
+<header id="top">
+  <button type="button" class="ibtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="side"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  <div id="profT" class="prof"></div><div id="profG" class="prof"></div><div id="profC" class="prof"></div>
+  <span class="grow"></span>
+  <button type="button" class="ibtn" id="bellBtn" aria-label="Notifications" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span class="dot" id="bellN" hidden></span></button>
+  <button type="button" class="hbtn" id="installBtn" hidden>Install app</button>
+</header>
+<nav id="nav"></nav>
+<main>
+  <section class="panel on" id="p-tenant">
+    <div class="vw" data-v="home">
+    <div id="notes"></div>
+    <div id="stash" hidden><div id="createForm">
+    <label class="f" for="vn">Visitor’s name</label><input id="vn" value="" autocomplete="name" autofocus>
+    <label class="f" for="vp">Visitor’s phone number</label><input id="vp" value="" inputmode="tel" autocomplete="tel">
+    <label class="f" id="winL">Arriving within</label>
+    <div class="seg" role="radiogroup" aria-labelledby="winL" data-for="win"><i class="th"></i><button type="button" role="radio" data-v="1">1 hour</button><button type="button" role="radio" data-v="4">4 hours</button><button type="button" role="radio" data-v="0">Until midnight</button></div>
+    <p class="hint"></p><input type="hidden" id="win" value="4">
+    <label class="f" id="modeL">At the gate</label>
+    <div class="seg" role="radiogroup" aria-labelledby="modeL" data-for="mode"><i class="th"></i><button type="button" role="radio" data-v="auto" data-hint="Security checks the pass and confirms entry. You are not asked.">Let them in</button><button type="button" role="radio" data-v="confirm" data-hint="You are asked first (the knock) when the visitor reaches the gate.">Ask me first</button></div>
+    <p class="hint"></p><input type="hidden" id="mode" value="auto">
+    <button class="btn full" id="gen">Create pass</button>
+    <div class="err" id="terr"></div><div class="sent" id="tmsg"></div>
+    </div></div>
+    <div class="cta" id="ctaNew"><div><b>Expecting someone?</b><span class="mute">Create a pass and share the QR with your visitor.</span></div><button type="button" class="btn" data-act="new-pass">New pass</button></div>
+    </div>
+    <div class="vw" data-v="passes" hidden>
+    <div class="seg" id="ptabs" role="radiogroup" aria-label="Pass status"><i class="th"></i><button type="button" role="radio" data-v="active">Active</button><button type="button" role="radio" data-v="used">Used</button><button type="button" role="radio" data-v="expired">Expired</button></div>
+    <h2 class="sec" id="plistH">My passes</h2>
+    <div id="tlist"></div>
+    </div>
+    <div class="vw" data-v="profile" hidden>
+    <div id="cardT" class="prof-card"></div>
+    <div id="ownProfile" class="profile-edit" aria-hidden="true"></div>
+    <h2 class="sec">Appearance</h2>
+    <div class="prof-extra"></div>
+    </div>
+  </section>
+  <section class="panel" id="p-visitor">
+    <div id="vis"></div>
+  </section>
+  <section class="panel" id="p-guard">
+    <div class="vw" data-v="gate">
+    <div id="dutyLine" class="mute"></div>
+    <div class="row" id="dutyBtns"></div>
+    <div class="cta" id="ctaVerify"><div><b>Visitor at the gate?</b><span class="mute">Scan the QR, enter the phrase or paste the link.</span></div><button type="button" class="btn" data-act="verify-open">Check a visitor</button></div>
+    <div id="stash2" hidden><div id="verifyForm">
+    <div class="vf" id="vf">
+      <i></i><i></i><i></i><i></i>
+      <video id="cam" playsinline muted hidden></video>
+      <div class="vfmsg" id="vfmsg">Point the camera at the visitor’s QR code. A scan does not admit the visitor.</div>
+    </div>
+    <button class="btn full" id="camStart">Scan with camera</button>
+    <button class="btn ghost full" id="camStop" hidden>Stop camera</button>
+    <label class="f" for="gword">Phone dead? Visitor reads the phrase out</label>
+    <input id="gword" placeholder="word-word-word-word-00" autocomplete="off">
+    <button class="btn ghost full" id="chk">Check phrase</button>
+    <label class="f" for="gpaste">Or paste the verification link</label>
+    <input id="gpaste" placeholder="https://…#/gate/verify/…" autocomplete="off">
+    <button class="btn ghost full" id="gpasteBtn">Check link</button>
+    <div id="gres"></div>
+    </div></div>
+    <h2 class="sec">Expected at the gate</h2>
+    <div id="gexp"></div>
+    <h2 class="sec">Security on duty</h2>
+    <div id="roster"></div>
+    </div>
+    <div class="vw" data-v="activity" hidden>
+    <h2 class="sec">Security activity</h2>
+    <div id="gact"></div>
+    </div>
+    <div class="vw" data-v="profile" hidden>
+    <div id="cardG" class="prof-card"></div>
+    <div id="ownG" class="profile-edit" aria-hidden="true"></div>
+    <h2 class="sec">Appearance</h2>
+    <div class="prof-extra"></div>
+    </div>
+  </section>
+  <section class="panel" id="p-care">
+    <div class="vw" data-v="overview">
+    <div class="stats" id="cst"></div>
+    <div id="attn"></div>
+    </div>
+<div class="vw" data-v="resident" hidden>
+    <h2 class="sec" id="verHead">Resident Verification</h2>
+    <div id="verBox"></div>
+</div>
+<div class="vw" data-v="security" hidden>
+    <h2 class="sec">Security Personnel Verification</h2>
+    <div id="securityVerificationQueue"></div>
+</div>
+<div class="vw" data-v="estate" hidden>
+    <h2 class="sec">Estate</h2>
+    <div id="estCard"></div>
+    <div id="stash3" hidden><div id="estForm">
+    <label class="f" for="estin">Estate name</label><input id="estin" autocomplete="organization">
+    <label class="f" for="estaddr">Full address</label><input id="estaddr" autocomplete="street-address">
+    <button class="btn full" id="saveEstate">Save estate details</button>
+    <div class="sent" id="cmsg"></div>
+    <label class="f" for="logoFile">Estate logo (optional)</label>
+    <input id="logoFile" type="file" accept="image/jpeg,image/png,image/webp">
+    </div></div>
+</div>
+<div class="vw" data-v="security" hidden>
+    <h2 class="sec">Security on duty</h2>
+    <div id="croster"></div>
+    <div id="shiftBox"></div>
+</div>
+<div class="vw" data-v="resident" hidden>
+    <h2 class="sec">People</h2>
+    <div id="directory"></div>
+</div>
+<div class="vw" data-v="updates" hidden>
+    <h2 class="sec">Activity</h2>
+    <div id="clog"></div>
+</div>
+<div class="vw" data-v="profile" hidden>
+    <div id="cardC" class="prof-card"></div>
+    <div id="ownC" class="profile-edit" aria-hidden="true"></div>
+    <h2 class="sec">Appearance</h2>
+    <div class="prof-extra"></div>
+    </div>
+  </section>
+  <section class="panel" id="p-info"><div id="infoBody"></div></section>
+  <section id="account-state" class="panel" hidden aria-live="polite"></section>
+</main>
+</div>
+</div>
+<div id="bnav" role="navigation" aria-label="Primary">
+  <div class="bn-in" id="bnIn">
+    <i class="bn-th" aria-hidden="true"></i>
+    <button type="button" class="bn" data-tab="home" aria-label="Home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span class="bn-l">Home</span></button>
+    <button type="button" class="bn" data-tab="activity" aria-label="Activities"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span class="bn-l">Activities</span></button>
+    <button type="button" class="bn" data-tab="profile" aria-label="Profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="bn-l">Profile</span></button>
+  </div>
+</div>
+<section id="auth" class="panel" hidden aria-live="polite">
+  <!-- Home: Sign up or Log in -->
+  <div id="authHome">
+    <div class="mark home-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V10a7 7 0 0 1 14 0v11"/><path d="M3 21h18"/><circle cx="12" cy="13" r="1.6"/></svg></div>
+    <h2 id="authHomeHead" tabindex="-1">Welcome to Estate Pass</h2>
+    <p class="mute">New here? Create your account once. After that, just log in.</p>
+    <div class="auth-note" id="authNote" role="status"></div>
+    <div class="home-actions">
+      <button type="button" class="btn full" id="goSignup">Sign up</button>
+      <button type="button" class="btn ghost full" id="goLogin">Log in</button>
+    </div>
+    <p class="mute auth-foot">Visitors do not sign up. Open the secure visitor link you were sent.</p>
+  </div>
+
+  <!-- Sign up, step 1: who are you? -->
+  <div id="signupRole" hidden>
+    <button type="button" class="btn ghost sm auth-back" id="signupRoleBack">&lsaquo; Back</button>
+    <h2 id="signupRoleHead" tabindex="-1">Create your account</h2>
+    <p class="mute">Who are you at the estate?</p>
+    <div class="role-list">
+      <button type="button" class="role-card role-resident" data-signup-role="resident">
+        <span class="role-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>
+        <span class="role-txt"><b>I am a Resident</b><span>Create visitor passes and approve entry at the gate.</span></span>
+        <span class="role-go" aria-hidden="true">&rsaquo;</span>
+      </button>
+      <button type="button" class="role-card role-security" data-signup-role="security">
+        <span class="role-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <span class="role-txt"><b>I am Security</b><span>Check visitors at the gate, clock in and confirm entry.</span></span>
+        <span class="role-go" aria-hidden="true">&rsaquo;</span>
+      </button>
+      <button type="button" class="role-card role-caretaker" id="roleCaretaker" data-signup-role="caretaker" hidden>
+        <span class="role-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/><path d="M14 9l2 2"/></svg></span>
+        <span class="role-txt"><b>I am the Caretaker</b><span>Verify members and manage the estate.</span></span>
+        <span class="role-go" aria-hidden="true">&rsaquo;</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Sign up, step 2: details for the chosen role -->
+  <form id="signupForm" hidden novalidate aria-labelledby="signupHead">
+    <button type="button" class="btn ghost sm auth-back" id="signupBack">&lsaquo; Back</button>
+    <div class="auth-badge" id="signupBadge"><span class="role-ico" id="signupIco" aria-hidden="true"></span><span id="signupRoleName"></span></div>
+    <h2 id="signupHead" tabindex="-1">Sign up</h2>
+    <p class="mute" id="signupDesc"></p>
+    <label class="f" for="suName">Full name</label>
+    <input id="suName" name="name" autocomplete="name" maxlength="120">
+    <label class="f" for="suPhone">Phone number</label>
+    <input id="suPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 123 4567">
+    <div id="suFlatRow"><label class="f" for="suFlat">Flat number</label>
+    <input id="suFlat" name="flat" autocomplete="off" maxlength="40" placeholder="e.g. Flat 4B"></div>
+    <div id="suEmailRow" hidden><label class="f" for="suEmail">Gmail</label>
+    <input id="suEmail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="name@gmail.com"></div>
+    <label class="f" for="suPhoto">Your photo</label>
+    <div class="photo-pick">
+      <img id="suPreview" class="su-preview" alt="Your photo preview" hidden>
+      <input id="suPhoto" name="photo" type="file" accept="image/*">
+    </div>
+    <p class="mute" id="suPhotoNote">A clear photo of your face. It is shown to the caretaker when they verify you.</p>
+    <label class="f" for="suPw">Create a password</label>
+    <input id="suPw" name="password" type="password" autocomplete="new-password" minlength="8">
+    <label class="f" for="suPw2">Confirm password</label>
+    <input id="suPw2" name="password2" type="password" autocomplete="new-password" minlength="8">
+    <button class="btn full" id="signupSubmit" type="submit">Create account</button>
+    <div class="err" id="signupErr" role="alert"></div>
+    <button type="button" class="btn ghost sm" id="signupToLogin" hidden>Go to Log in</button>
+    <p class="mute auth-foot">Already have an account? <button type="button" class="linklike" id="signupLoginLink">Log in</button></p>
+  </form>
+
+  <!-- Log in -->
+  <form id="authForm" hidden novalidate aria-labelledby="authHead">
+    <button type="button" class="btn ghost sm auth-back" id="authBack">&lsaquo; Back</button>
+    <h2 id="authHead" tabindex="-1">Log in</h2>
+    <p class="mute" id="authDesc">Use the phone number you signed up with. The caretaker uses their Gmail.</p>
+    <label class="f" for="em">Phone number or Gmail</label><input id="em" name="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="text">
+    <label class="f" for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password">
+    <button class="btn full" id="login" type="submit">Log in</button>
+    <div class="err" id="aerr" role="alert"></div>
+    <p class="auth-foot"><button type="button" class="linklike" id="forgotPasswordLink">Forgot password?</button></p>
+    <p class="mute auth-foot">New here? <button type="button" class="linklike" id="loginSignupLink">Sign up</button></p>
+  </form>
+
+  <!-- Password recovery: email link or phone SMS verification -->
+  <form id="recoveryRequestForm" hidden novalidate aria-labelledby="recoveryRequestHead">
+    <button type="button" class="btn ghost sm auth-back" id="recoveryRequestBack">&lsaquo; Back to Log in</button>
+    <h2 id="recoveryRequestHead" tabindex="-1">Recover your password</h2>
+    <p class="mute">Enter the Gmail address or phone number linked to your Estate Pass account.</p>
+    <label class="f" for="recoveryIdentity">Phone number or Gmail</label>
+    <input id="recoveryIdentity" name="identity" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="text">
+    <button class="btn full" id="recoveryRequestSubmit" type="submit">Continue</button>
+    <div class="sent" id="recoveryRequestStatus" role="status" aria-live="polite"></div>
+    <div class="err" id="recoveryRequestErr" role="alert"></div>
+  </form>
+
+  <form id="recoveryOtpForm" hidden novalidate aria-labelledby="recoveryOtpHead">
+    <button type="button" class="btn ghost sm auth-back" id="recoveryOtpBack">&lsaquo; Back</button>
+    <h2 id="recoveryOtpHead" tabindex="-1">Verify your phone</h2>
+    <p class="mute" id="recoveryOtpNote">Enter the six-digit code sent to your phone.</p>
+    <label class="f" for="recoveryOtp">SMS verification code</label>
+    <input id="recoveryOtp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6">
+    <button class="btn full" id="recoveryOtpSubmit" type="submit">Verify phone</button>
+    <div class="err" id="recoveryOtpErr" role="alert"></div>
+    <p class="mute auth-foot">The code is used only to verify this phone number. It does not create a new account.</p>
+  </form>
+
+  <form id="recoveryResetForm" hidden novalidate aria-labelledby="recoveryResetHead">
+    <h2 id="recoveryResetHead" tabindex="-1">Choose a new password</h2>
+    <p class="mute" id="recoveryResetNote">Your recovery session is verified. Enter a new password for this account.</p>
+    <label class="f" for="recoveryNewPassword">New password</label>
+    <input id="recoveryNewPassword" name="new-password" type="password" autocomplete="new-password" minlength="8">
+    <label class="f" for="recoveryConfirmPassword">Confirm new password</label>
+    <input id="recoveryConfirmPassword" name="confirm-password" type="password" autocomplete="new-password" minlength="8">
+    <button class="btn full" id="recoveryResetSubmit" type="submit">Save new password</button>
+    <div class="sent" id="recoveryResetStatus" role="status" aria-live="polite"></div>
+    <div class="err" id="recoveryResetErr" role="alert"></div>
+    <p class="auth-foot"><button type="button" class="linklike" id="recoveryResetCancel">Cancel and return to Log in</button></p>
+  </form>
+</section>
+<section id="public" hidden></section>
+<div id="pdlg" class="dlg" hidden role="dialog" aria-modal="true" aria-label="Visitor pass" tabindex="-1"><div class="sheet" id="pdlgBody"></div></div>
+<div id="zoom" class="zoom" hidden role="dialog" aria-label="Enlarged image"></div>
+<script src="qrcode.min.js"></script>
+<script src="jsqr.js"></script>
+<script src="js/config.js"></script>
+<script src="js/hooks.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+<script src="js/motion.js"></script>
+</body>
+</html>
